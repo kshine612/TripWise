@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: tripwise, POSTGRES_PASSWORD: tripwise, POSTGRES_DB: tripwise_test }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tripwise" --health-interval 3s --health-retries 20
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+        env: { TEST_DATABASE_URL: 'postgres://tripwise:tripwise@localhost:5432/tripwise_test' }
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach
+      - name: Wait for the app and plan a trip
+        run: |
+          for i in $(seq 1 60); do curl -fs http://localhost:4000/health && break; sleep 2; done
+          curl -fsS http://localhost:4000/api/v1/planner/auto -H 'Content-Type: application/json' \
+            -d '{"origin":{"name":"Home","lat":23.03,"lng":72.56,"city":"Ahmedabad"},"budget":2000,"people":2,"date":"2026-12-20","startTime":"11:00","returnDeadline":"16:00","interests":{"adventure":100}}' \
+            | grep -q '"feasible":true'
+          curl -fsS http://localhost:4000/ | grep -q '<title>TripWise</title>'
+      - if: failure()
+        run: docker compose logs
