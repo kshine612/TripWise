@@ -109,9 +109,19 @@ describe('intercity, multimodal and multi-day', () => {
       checkFeasible(i, 30000);
       expect(i.costs.accommodation).toBeGreaterThan(0);
       expect(i.legs.filter((l) => l.mode === 'train').length).toBeGreaterThanOrEqual(2);
-      expect(i.legs.some((l) => l.mode === 'cab')).toBe(true);
+      expect(i.legs.some((l) => l.mode === 'cab' || l.service === 'City bus')).toBe(true); // last mile
       expect(i.returnTime).toBeGreaterThan(1440);
     }
+  });
+});
+
+describe('last mile', () => {
+  it('can use a city bus from the destination station, cheaper than a cab', () => {
+    const request = milestone({ destination: 'Vadodara', budget: 8000, startTime: '05:00', returnDeadline: '23:00', transport: 'train' });
+    const cheapest = plan(cat, request).plans[0].itinerary;
+    checkFeasible(cheapest, 8000);
+    expect(cheapest.legs.some((l) => l.service === 'City bus')).toBe(true);
+    expect(cheapest.legs.some((l) => l.mode === 'train' && l.service !== 'Metro rail')).toBe(true);
   });
 });
 

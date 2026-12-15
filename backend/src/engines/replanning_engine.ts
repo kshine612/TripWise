@@ -93,7 +93,10 @@ export function replan(cat: Catalog, request: TripRequest, itinerary: Itinerary,
   }
 
   const alternativeModes = d.type === 'transport_delay' ? ['cab', 'bus', 'train'] as const : [];
-  const primary = transportChoices(cat, itinerary.mode, itinerary.city !== request.origin.city, request.people)[0];
+  // Stay with the service and last-mile option the itinerary was built with.
+  const used = new Set(itinerary.legs.map((l) => l.service));
+  const choices = transportChoices(cat, itinerary.mode, itinerary.city !== request.origin.city, request.people);
+  const primary = choices.find((t) => used.has(t.option.name) && used.has(t.local.name)) ?? choices.find((t) => used.has(t.option.name)) ?? choices[0];
   const transports = [primary, ...alternativeModes.flatMap((m) => transportChoices(cat, m, itinerary.city !== request.origin.city, request.people).slice(0, 1)).filter((t) => t.option.id !== primary.option.id)];
 
   const subsets = <T,>(list: T[]) => list.length > 8 ? [list, ...list.map((_, i) => list.filter((__, j) => j !== i)), []]

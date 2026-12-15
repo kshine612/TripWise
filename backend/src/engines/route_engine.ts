@@ -87,7 +87,10 @@ export function transportChoices(cat: Catalog, mode: Mode, intercity: boolean, p
     return [];
   }
   if (mode === 'cab') { const o = by(people <= 4 ? 'Sedan cab' : 'SUV cab'); return [{ mode, option: o, local: cab }]; }
-  return cat.transportOptions.filter((o) => o.mode === mode && o.pricingModel === 'schedule').map((o) => ({ mode, option: o, local: cab }));
+  const services = cat.transportOptions.filter((o) => o.mode === mode && o.pricingModel === 'schedule');
+  // Last mile by cab, or by city bus for bus and train travellers. Cab variants stay first (the default).
+  const locals = mode === 'flight' ? [cab] : [cab, by('City bus')];
+  return locals.flatMap((local) => services.map((option) => ({ mode, option, local })));
 }
 
 export interface Ctx { cat: Catalog; people: number; transport: Transport }
