@@ -4,7 +4,8 @@ import { notFound } from '../core/exceptions';
 import type { TripRequest } from '../models/types';
 import type { Member } from '../engines/group_engine';
 
-const newCode = () => randomBytes(4).toString('hex').toUpperCase();
+/** Starts with a letter so an invite code can never be mistaken for a numeric trip id. */
+export const newCode = () => `T${randomBytes(4).toString('hex').slice(0, 7).toUpperCase()}`;
 const columns = (r: TripRequest) => ({ budget: Math.round(r.budget), start_time: `${r.date} ${r.startTime}`, deadline: `day ${r.days} ${r.returnDeadline}`, request: JSON.stringify(r) });
 
 export async function createTrip(request: TripRequest, creatorId?: number, status = 'draft') {

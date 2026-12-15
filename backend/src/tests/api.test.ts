@@ -50,6 +50,10 @@ describe.skipIf(!url)('REST API', () => {
     expect((await api.get(`/api/v1/simulations/${sim.id}`)).body.verdict).toBe(sim.verdict);
     expect((await api.delete(`/api/v1/trips/${planned.tripId}`)).status).toBe(204);
   }, 60000);
+  it('never issues an invite code that looks like a trip id', async () => {
+    const { newCode } = await import('../repositories/tripRepository');
+    for (let i = 0; i < 2000; i++) expect(newCode()).toMatch(/^T[0-9A-F]{7}$/);
+  });
   it('runs the group flow: create, join by code, optimise, vote, split', async () => {
     const g = (await api.post('/api/v1/groups').send({ request: milestone({ budget: 6000, startTime: '09:00', returnDeadline: '19:00' }), owner: { name: 'A', budget: 2000, interests: { adventure: 100 } } })).body;
     await api.post(`/api/v1/groups/${g.code}/members`).send({ name: 'B', budget: 1500, interests: { movies: 100 } });
