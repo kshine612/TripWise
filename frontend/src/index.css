@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #10292e;
+  --color-brand: #0f6d70;
+  --color-brand-soft: #e3f0ee;
+  --color-accent: #e2861b;
+  --color-paper: #f7f5f0;
+}
+@layer base {
+  body { background: var(--color-paper); color: var(--color-ink); font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+  h2 { font-size: 1.15rem; font-weight: 600; }
+}
+@layer components {
+  .card { border-radius: 1rem; border: 1px solid #e5e1d8; background: white; padding: 1.25rem; min-width: 0; }
+  .btn { border-radius: .6rem; background: var(--color-brand); color: white; padding: .55rem 1rem; font-weight: 600; font-size: .9rem; cursor: pointer; display: inline-block; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn-ghost { border-radius: .6rem; border: 1px solid #cfd8d6; padding: .5rem .9rem; font-size: .85rem; font-weight: 600; cursor: pointer; background: white; display: inline-block; }
+  .input { width: 100%; border-radius: .5rem; border: 1px solid #d6d3ca; background: white; padding: .45rem .6rem; font-size: .9rem; }
+  .label { display: block; font-size: .75rem; font-weight: 600; color: #52686c; margin-bottom: .25rem; }
+  .chip { display: inline-block; border-radius: 999px; padding: .15rem .65rem; font-size: .75rem; font-weight: 600; background: var(--color-brand-soft); color: var(--color-brand); }
+}
+.leaflet-container { z-index: 0; }
+.pin { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: #0f6d70; color: white; font: 700 12px system-ui; border: 2px solid white; box-shadow: 0 1px 4px #0006; }
+.pin.home { background: #e2861b; }
