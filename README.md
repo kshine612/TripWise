@@ -1,0 +1,64 @@
+# TripWise – Value-Driven, Constraint-Aware Trip Planning
+
+Plans local and intercity trips under a budget and return deadline, compares the cheapest, best-experience and balanced options, and says whether spending more is worth it.
+
+**All places, prices, schedules, weather and availability are demo data.** Nothing here is a real quote or booking.
+
+## Run it
+
+Needs Node 20+ and PostgreSQL 14+ (or just Docker).
+
+```bash
+docker compose up --build          # http://localhost:4000
+```
+
+Without Docker:
+
+```bash
+createuser -P tripwise             # password: tripwise
+createdb -O tripwise tripwise
+
+cd backend && npm install && cp .env.example .env
+npm run db:setup && npm run dev    # API on :4000, Swagger on /docs
+
+cd ../frontend && npm install && npm run dev   # http://localhost:5173
+```
+
+## Test
+
+```bash
+cd backend
+npm test                                                   # unit + engine tests, no database needed
+createdb -O tripwise tripwise_test
+TEST_DATABASE_URL=postgres://tripwise:tripwise@localhost:5432/tripwise_test npm test   # adds API tests
+```
+
+## Layout
+
+```
+backend/   migrations/  src/{core, models, schemas, repositories, dependencies, modules, engines, services, seed, tests}
+frontend/  src/{components, pages, features, hooks, services, types, utils}
+docs/      architecture, database schema, API, optimisation design, test cases
+```
+
+## Stack: how the blueprint maps to PERN
+
+The blueprint names a Python backend. This build uses the requested JavaScript stack with PostgreSQL.
+
+| Blueprint | This build |
+|---|---|
+| FastAPI, Pydantic | Express, Zod |
+| SQLAlchemy, Alembic | Knex (query builder and migrations) |
+| NetworkX | Own Dijkstra / A* (`route_engine.ts`) |
+| OR-Tools CP-SAT | Own search: exhaustive on short trips, beam search on long ones, knapsack DP for combinations |
+| Pytest, FastAPI Swagger | Vitest, Swagger UI |
+| React, TypeScript, Tailwind, React Leaflet, OpenStreetMap, PostgreSQL | Same |
+
+## Known limits
+
+- **No login.** Anyone who can reach the server can read, edit or delete trips, and group codes are the only invite mechanism. Add authentication before putting it on the public internet.
+- The optimiser searches a shortlist of about 22–26 strong, cheap and good-value candidates, not every record. Stop order uses nearest neighbour + 2-opt, trying other orders only when opening hours or showtimes fail.
+- The trip date is recorded but does not change timetables, opening days or weather, which repeat daily.
+- City bus and metro use a flat fare and fixed wait. Trips are limited to 4 days.
+- Surprise Me, group and replanning results are best-found, not proven optimal.
+- Map tiles come from the public OpenStreetMap server; follow its usage policy if you deploy.

@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: tripwise, POSTGRES_PASSWORD: tripwise, POSTGRES_DB: tripwise }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U tripwise"], interval: 3s, retries: 20 }
+  app:
+    build: .
+    environment: { DATABASE_URL: "postgres://tripwise:tripwise@db:5432/tripwise", PORT: "4000" }
+    ports: ["4000:4000"]
+    depends_on: { db: { condition: service_healthy } }
+volumes:
+  pgdata:
