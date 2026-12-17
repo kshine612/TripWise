@@ -24,6 +24,14 @@ npm run db:setup && npm run dev    # API on :4000, Swagger on /docs
 cd ../frontend && npm install && npm run dev   # http://localhost:5173
 ```
 
+## Deploy on Render
+
+1. Push this repo to GitHub (done) and sign in to Render.
+2. **New > Blueprint**, choose the repository. Render reads `render.yaml`, creates the PostgreSQL database and the web service, and generates `SESSION_SECRET`.
+3. After the first deploy opens, create an account on the site. The app runs migrations and loads the demo data on every start (existing data is kept).
+
+Free-plan notes: the web service sleeps when idle, and Render deletes free databases after 30 days. For anything you want to keep, upgrade the database plan. Sessions need HTTPS, which Render provides.
+
 ## Test
 
 ```bash

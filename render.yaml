@@ -1,0 +1,20 @@
+# Render Blueprint: New > Blueprint, then pick this repository.
+databases:
+  - name: tripwise-db
+    plan: free            # Render deletes free databases after 30 days; use a paid plan to keep data
+    databaseName: tripwise
+    user: tripwise
+
+services:
+  - type: web
+    name: tripwise
+    runtime: docker
+    plan: free            # sleeps after inactivity; the first request afterwards is slow
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: tripwise-db, property: connectionString }
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production

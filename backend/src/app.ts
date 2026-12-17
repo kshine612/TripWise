@@ -26,6 +26,7 @@ import { simulations } from './modules/simulations/routes';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1); // behind Render's proxy: real client address for sign-in throttling, https detection
   app.use(securityHeaders, cors({ origin: config.corsOrigin, credentials: true }), express.json({ limit: '200kb' }));
   app.get('/health', (_req, res) => { res.json({ ok: true }); });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
