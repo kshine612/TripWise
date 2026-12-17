@@ -1,6 +1,6 @@
 # API
 
-Base `/api/v1`. Interactive docs at `/docs`. Errors return `{ error, details }` with 400, 404 or 500.
+Base `/api/v1`. Interactive docs at `/docs`. Everything except sign-in and the demo catalog (hotels, activities, theatres, restaurants, attractions, cities, experiences, nearby) needs a session cookie from `/auth/login` or `/auth/register`; otherwise 401. Trips, itineraries, simulations and preferences belong to their owner: other users get 404. Groups open by invite code, which grants access. Errors return `{ error, details }` with 400, 404 or 500.
 
 ```
 POST   /api/v1/users                               Create a user

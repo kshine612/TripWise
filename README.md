@@ -18,7 +18,7 @@ Without Docker:
 createuser -P tripwise             # password: tripwise
 createdb -O tripwise tripwise
 
-cd backend && npm install && cp .env.example .env
+cd backend && npm install && cp .env.example .env   # set SESSION_SECRET
 npm run db:setup && npm run dev    # API on :4000, Swagger on /docs
 
 cd ../frontend && npm install && npm run dev   # http://localhost:5173
@@ -56,7 +56,7 @@ The blueprint names a Python backend. This build uses the requested JavaScript s
 
 ## Known limits
 
-- **No login.** Anyone who can reach the server can read, edit or delete trips, and group codes are the only invite mechanism. Add authentication before putting it on the public internet.
+- **Basic accounts only.** Email and password sign-in with a signed, HTTP-only session cookie. There is no email verification or password reset. Set `SESSION_SECRET` (16+ random characters) in production or everyone is signed out whenever the server restarts, and serve over HTTPS (set `NODE_ENV=production` so cookies are marked Secure).
 - The optimiser searches a shortlist of about 22–26 strong, cheap and good-value candidates, not every record. Stop order uses nearest neighbour + 2-opt, trying other orders only when opening hours or showtimes fail.
 - The trip date is recorded but does not change timetables, opening days or weather, which repeat daily.
 - City bus and metro use a flat fare and fixed wait. Trips are limited to 4 days.

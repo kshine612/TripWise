@@ -6,7 +6,7 @@ services:
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U tripwise"], interval: 3s, retries: 20 }
   app:
     build: .
-    environment: { DATABASE_URL: "postgres://tripwise:tripwise@db:5432/tripwise", PORT: "4000" }
+    environment: { DATABASE_URL: "postgres://tripwise:tripwise@db:5432/tripwise", PORT: "4000", SESSION_SECRET: "${SESSION_SECRET:-}" }
     ports: ["4000:4000"]
     depends_on: { db: { condition: service_healthy } }
 volumes:

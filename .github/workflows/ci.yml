@@ -46,7 +46,8 @@ jobs:
       - name: Wait for the app and plan a trip
         run: |
           for i in $(seq 1 60); do curl -fs http://localhost:4000/health && break; sleep 2; done
-          curl -fsS http://localhost:4000/api/v1/planner/auto -H 'Content-Type: application/json' \
+          curl -fsS -c jar http://localhost:4000/api/v1/auth/register -H 'Content-Type: application/json' -d '{"name":"CI","email":"ci@example.com","password":"ci-password-1"}'
+          curl -fsS -b jar http://localhost:4000/api/v1/planner/auto -H 'Content-Type: application/json' \
             -d '{"origin":{"name":"Home","lat":23.03,"lng":72.56,"city":"Ahmedabad"},"budget":2000,"people":2,"date":"2026-12-20","startTime":"11:00","returnDeadline":"16:00","interests":{"adventure":100}}' \
             | grep -q '"feasible":true'
           curl -fsS http://localhost:4000/ | grep -q '<title>TripWise</title>'

@@ -23,4 +23,6 @@ React (Vite) ── REST /api/v1 ──> Express modules ──> services ──
 | replanning | re-optimise remaining stops after a disruption |
 | quality | Trip Quality Score |
 
+Authentication (`core/auth.ts`): passwords hashed with scrypt, sessions are HMAC-signed tokens in an HTTP-only SameSite=Lax cookie, sign-in is throttled to 10 failures per 15 minutes per address and email. Ownership is checked in the repositories (`getTripFor`, `getItineraryFor`).
+
 The catalog is loaded once per process; restart after re-seeding. The engines run synchronously, so for heavy traffic move planning to worker threads.
