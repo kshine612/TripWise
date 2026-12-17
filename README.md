@@ -26,11 +26,13 @@ cd ../frontend && npm install && npm run dev   # http://localhost:5173
 
 ## Deploy on Render
 
-1. Push this repo to GitHub (done) and sign in to Render.
-2. **New > Blueprint**, choose the repository. Render reads `render.yaml`, creates the PostgreSQL database and the web service, and generates `SESSION_SECRET`.
+Render's free plan allows one free database per account, so the blueprint uses an external PostgreSQL.
+
+1. Create a free PostgreSQL database at [Neon](https://neon.tech) or [Supabase](https://supabase.com) and copy its connection string (it should end with `?sslmode=require`).
+2. In Render choose **New > Blueprint**, select this repository, and paste the connection string when it asks for `DATABASE_URL`. `SESSION_SECRET` is generated for you.
 3. After the first deploy opens, create an account on the site. The app runs migrations and loads the demo data on every start (existing data is kept).
 
-Free-plan notes: the web service sleeps when idle, and Render deletes free databases after 30 days. For anything you want to keep, upgrade the database plan. Sessions need HTTPS, which Render provides.
+The web service sleeps when idle, so the first request after a pause is slow. Sessions need HTTPS, which Render provides.
 
 ## Test
 
