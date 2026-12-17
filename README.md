@@ -4,6 +4,16 @@ Plans local and intercity trips under a budget and return deadline, compares the
 
 **All places, prices, schedules, weather and availability are demo data.** Nothing here is a real quote or booking.
 
+## About
+
+Most trip planners ask where you want to go. TripWise asks what is worth it. Give it a budget, a return deadline, a group size and what you enjoy, and it builds timed itineraries that respect all of those limits: opening hours, travel time between stops, crowds, weather and cost.
+
+It returns three plans to compare: the **cheapest**, the **best experience** and a **balanced** one. Each plan gets a quality score and a plain explanation of why it was picked. Its experience-value analysis answers the real question, whether paying extra for an upgrade is worth it.
+
+Beyond single trips it can plan with a group (merged preferences, fair choices, expense split), replan the rest of a day when something goes wrong, run what-if simulations, and suggest ideas when you are not sure what to do.
+
+Built with React, Express, TypeScript and PostgreSQL. The planning engines are plain, tested functions, so every number can be traced back to a formula in [docs/optimization-design.md](docs/optimization-design.md).
+
 ## Run it
 
 Needs Node 20+ and PostgreSQL 14+ (or just Docker).
