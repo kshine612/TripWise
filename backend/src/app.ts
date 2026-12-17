@@ -8,6 +8,8 @@ import { config } from './core/config';
 import { AppError } from './core/exceptions';
 import { securityHeaders } from './core/security';
 import { openapi } from './openapi';
+import { requireAuth } from './core/auth';
+import { account, auth } from './modules/auth/routes';
 import { users } from './modules/users/routes';
 import { preferences } from './modules/preferences/routes';
 import { trips } from './modules/trips/routes';
@@ -24,10 +26,11 @@ import { simulations } from './modules/simulations/routes';
 
 export function createApp() {
   const app = express();
-  app.use(securityHeaders, cors({ origin: config.corsOrigin }), express.json({ limit: '200kb' }));
+  app.use(securityHeaders, cors({ origin: config.corsOrigin, credentials: true }), express.json({ limit: '200kb' }));
   app.get('/health', (_req, res) => { res.json({ ok: true }); });
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
-  app.use('/api/v1', users, preferences, trips, groups, locations, hotels, activities, theatres, restaurants, transport, itinerary, recommendations, simulations);
+  // Public: sign-in and the demo catalog. Everything after requireAuth needs a signed-in user.
+  app.use('/api/v1', auth, locations, hotels, activities, theatres, restaurants, requireAuth, account, users, preferences, trips, groups, transport, itinerary, recommendations, simulations);
   app.use('/api', (_req, res) => { res.status(404).json({ error: 'Unknown endpoint' }); });
   // In production the built React app is served from the same process.
   const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend/dist');

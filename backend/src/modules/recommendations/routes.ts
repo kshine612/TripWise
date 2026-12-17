@@ -6,7 +6,8 @@ import { bestCombination, comboScore, compareUpgrade, experiencesIn, scoreExperi
 import { objective, plan, prepare, search } from '../../engines/optimization_engine';
 import { qualityScore } from '../../engines/quality_engine';
 import { getCatalog } from '../../repositories/catalogRepository';
-import { getItinerary } from '../../repositories/itineraryRepository';
+import { getItineraryFor } from '../../repositories/itineraryRepository';
+import { me } from '../../core/auth';
 import { tripRequest } from '../../schemas';
 import type { TripRequest } from '../../models/types';
 
@@ -55,7 +56,7 @@ recommendations.post('/optimizer/rank', handle(async (req) => {
 }));
 recommendations.post('/recommendations/explain', handle(async (req) => {
   const b = parse(z.object({ itineraryId: z.number().int() }), req.body);
-  const it = await getItinerary(b.itineraryId);
+  const it = await getItineraryFor(b.itineraryId, me(req));
   return { explanation: it.explanation, violations: it.violations, quality: it.quality };
 }));
 recommendations.post('/quality/evaluate', handle(async (req) => {

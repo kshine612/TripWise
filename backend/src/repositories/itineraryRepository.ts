@@ -1,6 +1,7 @@
 /** Saved itinerary snapshots plus their normalised rows. Calculated values are never treated as source data. */
 import { db } from '../core/database';
 import { notFound } from '../core/exceptions';
+import { getTripFor } from './tripRepository';
 import type { Itinerary } from '../models/types';
 
 async function insertChildren(trx: typeof db, id: number, it: Itinerary) {
@@ -23,6 +24,12 @@ export async function getItinerary(id: number) {
   const row = await db('itineraries').where({ id }).first();
   if (!row) throw notFound('Itinerary');
   return { id: row.id as number, tripId: row.trip_id as number, ...(row.snapshot as Itinerary) };
+}
+/** An itinerary this user may open (they created or joined its trip). */
+export async function getItineraryFor(id: number, userId: number) {
+  const it = await getItinerary(id);
+  await getTripFor(it.tripId, userId);
+  return it;
 }
 export async function updateItinerary(id: number, it: Itinerary) {
   await getItinerary(id);

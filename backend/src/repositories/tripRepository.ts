@@ -23,23 +23,33 @@ export async function findGroup(idOrCode: string) {
   if (!row) throw notFound('Group');
   return row;
 }
+export async function grantAccess(tripId: number, userId: number) {
+  await db('trip_access').insert({ trip_id: tripId, user_id: userId }).onConflict(['trip_id', 'user_id']).ignore();
+}
+/** The trip, if this user created it or joined it. Otherwise it "does not exist" for them. */
+export async function getTripFor(id: number, userId: number) {
+  const row = await db('trips').where({ id }).first();
+  if (!row || (row.creator_id !== userId && !(await db('trip_access').where({ trip_id: id, user_id: userId }).first()))) throw notFound('Trip');
+  return row;
+}
 export async function updateTrip(id: number, request: TripRequest, status?: string) {
   await getTrip(id);
   const [row] = await db('trips').where({ id }).update({ ...columns(request), ...(status ? { status } : {}) }).returning('*');
   return row;
 }
-export const listTrips = () => db('trips').select('*').orderBy('id', 'desc').limit(50);
-export async function deleteTrip(id: number) { if (!(await db('trips').where({ id }).del())) throw notFound('Trip'); }
+export const listTrips = (userId: number) => db('trips').where({ creator_id: userId }).orderBy('id', 'desc').limit(50);
+export async function deleteTrip(id: number, userId: number) { if (!(await db('trips').where({ id, creator_id: userId }).del())) throw notFound('Trip'); }
 
-export async function upsertUser(name: string, email: string) {
-  const [row] = await db('users').insert({ name, email }).onConflict('email').merge({ name }).returning('*');
-  return row;
+export const userByEmail = (email: string) => db('users').whereRaw('lower(email) = ?', [email.toLowerCase()]).first();
+export async function createUser(name: string, email: string, passwordHash: string) {
+  const [row] = await db('users').insert({ name, email: email.toLowerCase(), password_hash: passwordHash }).returning(['id', 'name', 'email']);
+  return row as { id: number; name: string; email: string };
 }
 
 export async function addMember(tripId: number, m: Omit<Member, 'id'> & { email?: string }) {
   return db.transaction(async (trx) => {
-    const email = m.email ?? `member-${randomBytes(6).toString('hex')}@trip${tripId}.demo`;
-    const [u] = await trx('users').insert({ name: m.name, email }).onConflict('email').merge({ name: m.name }).returning('*');
+    const email = `member-${randomBytes(6).toString('hex')}@trip${tripId}.demo`; // group members entered by someone else are placeholders, never real accounts
+    const [u] = await trx('users').insert({ name: m.name, email }).returning('*');
     const count = await trx('trip_members').where({ trip_id: tripId }).count<{ count: number }[]>('* as count');
     const [tm] = await trx('trip_members').insert({ trip_id: tripId, user_id: u.id, role: Number(count[0].count) ? 'member' : 'owner' }).onConflict(['trip_id', 'user_id']).merge(['user_id']).returning('*');
     await trx('member_preferences').insert({ trip_member_id: tm.id, budget: Math.round(m.budget), interests: JSON.stringify(m.interests), constraints: JSON.stringify({ transport: m.transport, food: m.food, dislikes: m.dislikes, flexibility: m.flexibility }) })
